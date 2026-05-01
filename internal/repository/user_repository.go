@@ -49,7 +49,6 @@ func (r *UserRepository) FindByPhone(ctx context.Context, phoneNumber string) (*
 
 	err := r.db.WithContext(ctx).
 		Table("users").
-		Select("id, full_name, role, register_number, phone_number, password_hash, passport_photo_url, created_at, updated_at").
 		Where("phone_number = ?", phoneNumber).
 		First(&user).Error
 	if err != nil {
@@ -59,24 +58,26 @@ func (r *UserRepository) FindByPhone(ctx context.Context, phoneNumber string) (*
 	return &user, nil
 }
 
-func (r *UserRepository) FindByID(ctx context.Context, id int64) (*model.User, error) {
+func (r *UserRepository) FindByID(ctx context.Context, id int64) (*model.User,[]model.Document, error) {
 	var user model.User
 
-	err := r.db.WithContext(ctx).
-		Select("id, full_name, role, register_number, phone_number, passport_photo_url, created_at, updated_at").
-		First(&user, id).Error
+	err := r.db.WithContext(ctx).First(&user, id).Error
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	var documents []model.Document
+	err = r.db.WithContext(ctx).Where("user_id = ?", id).Find(&documents).Error
+	if err != nil {
+		return nil, nil, err
 	}
 
-	return &user, nil
+	return &user, documents, nil
 }
 
 func (r *UserRepository) FindAll(ctx context.Context) ([]model.User, error) {
 	var users []model.User
 
 	err := r.db.WithContext(ctx).
-		Select("id, full_name, role, register_number, phone_number, passport_photo_url, created_at, updated_at").
 		Order("id ASC").
 		Find(&users).Error
 	if err != nil {
@@ -146,3 +147,77 @@ func (r *UserRepository) ExistsByID(ctx context.Context, id int64) (bool, error)
 	return count > 0, nil
 }
 
+func (r *UserRepository) UploadImage(ctx context.Context,image_url, public_id string, id int64) (*model.User, error) {
+	var user model.User
+	err := r.db.First(&user, id).Error
+	if err != nil {
+		return nil, err
+	}
+	user.PassportPhotoURL = &image_url
+	user.PublicID = &public_id
+	err = r.db.Save(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *UserRepository) DeleteImage(ctx context.Context, id int64) (*model.User, error) {
+	var user model.User
+	err := r.db.First(&user, id).Error
+	if err != nil {
+		return nil, err
+	}
+	user.PassportPhotoURL = nil
+	user.PublicID = nil
+	err = r.db.Save(&user).Error
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (r *UserRepository) UploadDocument(ctx context.Context, user_id int64, url, public_id, doc_type, name string) (*model.Document, error) {
+	var user model.User
+	err := r.db.First(&user, user_id).Error
+	if err != nil {
+		return nil, err
+	}
+	var docCount int64
+
+	err = r.db.
+		Where("user_id = ?", user_id).
+		Model(&model.Document{}).
+		Count(&docCount).Error
+	if err != nil {
+		return nil, err
+	}
+	if docCount >= 5 {
+		return nil, errors.New("Та хамгийн ихдээ 5 баримт оруулах хийж болно")
+	}
+	document := &model.Document{
+		UserID:   uint(user_id),
+		URL:      url,
+		Name:     &name,
+		Type:   doc_type,
+		PublicID: public_id,
+	}
+	err = r.db.Create(document).Error
+	if err != nil {
+		return nil, err
+	}
+	return document, nil
+}
+
+func (r *UserRepository) DeleteDocument(ctx context.Context, id int64) error {
+	return r.db.Delete(&model.Document{}, id).Error
+}
+
+func (r *UserRepository) FindDocumentByID(ctx context.Context, id int64) (*model.Document, error) {
+	var document model.Document
+	err := r.db.WithContext(ctx).First(&document, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &document, nil
+}

@@ -40,6 +40,14 @@ func (r *PackageRepository) Create(ctx context.Context, title_mn, title_en, titl
 
 func (r *PackageRepository) GetList (ctx context.Context) ([]model.TravelPackage, error) {
 	var packages []model.TravelPackage
+	err := r.db.Where("is_active = ?", true).Find(&packages).Error
+	if err != nil {
+		return nil, err
+	}
+	return packages, nil
+}
+func (r *PackageRepository) GetListForAdmin (ctx context.Context) ([]model.TravelPackage, error) {
+	var packages []model.TravelPackage
 	err := r.db.Find(&packages).Error
 	if err != nil {
 		return nil, err
@@ -94,4 +102,94 @@ func (r *PackageRepository) ExistsByID(ctx context.Context, id int64) (bool, err
 	}
 
 	return count > 0, nil
+}
+
+func (r *PackageRepository) UpdateActive(ctx context.Context, id int64, is_active bool) (*model.TravelPackage, error) {
+	var pkg model.TravelPackage
+	err := r.db.First(&pkg, id).Error
+	if err != nil {
+		return nil, err
+	}
+	pkg.IsActive = is_active
+	err = r.db.Save(&pkg).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pkg, nil
+}
+
+func (r *PackageRepository) Delete(ctx context.Context, id int64) error {
+	return r.db.Delete(&model.TravelPackage{}, id).Error
+}
+
+func (r *PackageRepository) UploadImage(ctx context.Context,image_url, public_id string, id int64) (*model.TravelPackage, error) {
+	var pkg model.TravelPackage
+	err := r.db.First(&pkg, id).Error
+	if err != nil {
+		return nil, err
+	}
+	pkg.ImageURL = &image_url
+	pkg.PublicID = &public_id
+	err = r.db.Save(&pkg).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pkg, nil
+}
+func (r *PackageRepository) DeleteImage(ctx context.Context, id int64) (*model.TravelPackage, error) {
+	var pkg model.TravelPackage
+	err := r.db.First(&pkg, id).Error
+	if err != nil {
+		return nil, err
+	}
+	pkg.ImageURL = nil
+	pkg.PublicID = nil
+	err = r.db.Save(&pkg).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pkg, nil
+}
+
+func (r *PackageRepository) CreateHistory(ctx context.Context, packageID uint, startDate, endDate time.Time, touristCount int) (*model.PackageHistory, error) {
+	history := &model.PackageHistory{
+		PackageID: packageID,
+		StartDate: startDate,
+		EndDate: endDate,
+		TouristCount: touristCount,
+	}
+	err := r.db.Create(history).Error
+	if err != nil {
+		return nil, err
+	}
+	return history, nil
+}
+
+func (r *PackageRepository) GetHistories(ctx context.Context) ([]model.PackageHistory, error) {
+	var histories []model.PackageHistory
+	err := r.db.Preload("Package").Find(&histories).Error
+	if err != nil {
+		return nil, err
+	}
+	return histories, nil
+}
+
+func (r *PackageRepository) UpdateHistory(ctx context.Context, id uint, startDate, endDate time.Time, touristCount int) (*model.PackageHistory, error) {
+	var history model.PackageHistory
+	err := r.db.First(&history, id).Error
+	if err != nil {
+		return nil, err
+	}
+	history.StartDate = startDate
+	history.EndDate = endDate
+	history.TouristCount = touristCount
+	err = r.db.Save(&history).Error
+	if err != nil {
+		return nil, err
+	}
+	return &history, nil
+}
+
+func (r *PackageRepository) DeleteHistory(ctx context.Context, id uint) error {
+	return r.db.Delete(&model.PackageHistory{}, id).Error
 }

@@ -19,6 +19,7 @@ type TravelPackage struct {
 	Price           int64          `gorm:"column:price;not null" json:"price"`
 	Currency        string         `gorm:"column:currency;type:text;default:'MNT'" json:"currency"`
 	ImageURL        *string        `gorm:"column:image_url;type:text" json:"image_url,omitempty"`
+	PublicID        *string        `gorm:"column:public_id;type:text" json:"public_id,omitempty"`
 	Destination     string         `gorm:"column:destination;type:text;not null" json:"destination"`
 	IncludedMN      pq.StringArray `gorm:"column:included_mn;type:text[]" json:"included_mn"`
 	IncludedEN      pq.StringArray `gorm:"column:included_en;type:text[]" json:"included_en"`

@@ -6,6 +6,7 @@ CREATE TABLE users (
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
     passport_photo_url TEXT,
+    public_id TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -13,9 +14,10 @@ CREATE TABLE users (
 CREATE TABLE documents (
     id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL,
-    name TEXT NOT NULL,
+    name TEXT,
     url TEXT NOT NULL,
     type TEXT NOT NULL,
+    public_id TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -32,6 +34,7 @@ CREATE TABLE packages(
     price BIGINT NOT NULL,
     currency TEXT DEFAULT 'MNT',
     image_url TEXT,
+    public_id TEXT,
     destination TEXT NOT NULL CHECK (destination IN ('japan','mongolia')),
     included_mn TEXT[],
     included_en TEXT[],
@@ -72,6 +75,8 @@ CREATE TABLE visas (
     processing_mn TEXT NOT NULL,
     processing_en TEXT NOT NULL,
     processing_ja TEXT NOT NULL,
+    image_url TEXT,
+    public_id TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -104,3 +109,13 @@ CREATE TABLE visa_applications (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE packages_history(
+    id BIGSERIAL PRIMARY KEY,
+    package_id BIGINT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    tourist_count INT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+)

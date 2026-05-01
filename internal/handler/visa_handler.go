@@ -86,3 +86,61 @@ func (h *VisaHandler) Update(c *gin.Context) {
 		"visa":    visa,
 	})
 }
+
+func (h *VisaHandler) Delete(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Визний ID буруу байна")
+		return
+	}
+	err = h.visaService.Delete(c.Request.Context(), id)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Виз амжилттай устгагдлаа",
+	})
+}
+
+func (h *VisaHandler) UploadImage(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Визний ID буруу байна")
+		return
+	}
+
+	fileHeader, err := c.FormFile("image")
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Зураг файл олдсонгүй")
+		return
+	}
+
+	visa, err := h.visaService.UploadImage(c.Request.Context(), id, fileHeader)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Зураг амжилттай upload хийгдлээ",
+		"visa": visa,
+	})
+}
+
+func (h *VisaHandler) DeleteImage(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Визний ID буруу байна")
+		return
+	}
+	visa, err := h.visaService.DeleteImage(c.Request.Context(), id)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Зураг амжилттай устгагдлаа",
+		"visa": visa,
+	})
+}

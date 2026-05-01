@@ -12,6 +12,7 @@ type User struct {
 	PasswordHash    string         `gorm:"column:password_hash;type:text;not null" json:"-"`
 	Role            string         `gorm:"column:role;type:text;not null;default:'user'" json:"role"`
 	PassportPhotoURL *string       `gorm:"column:passport_photo_url;type:text" json:"passport_photo_url,omitempty"`
+	PublicID        *string        `gorm:"column:public_id;type:text" json:"public_id,omitempty"`
 	CreatedAt       time.Time      `gorm:"column:created_at;not null;default:now()" json:"created_at"`
 	UpdatedAt       time.Time      `gorm:"column:updated_at;not null;default:now()" json:"updated_at"`
 

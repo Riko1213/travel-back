@@ -87,6 +87,10 @@ func (r *VisaRepository) Update(ctx context.Context, id int64, label_mn, label_e
 	return &visa, nil
 }
 
+func (r *VisaRepository) Delete(ctx context.Context, id int64) error {
+	return r.db.Delete(&model.Visa{}, id).Error
+}
+
 func (r *VisaRepository) ExistsByID(ctx context.Context, id int64) (bool, error) {
 	var count int64
 
@@ -99,4 +103,34 @@ func (r *VisaRepository) ExistsByID(ctx context.Context, id int64) (bool, error)
 	}
 
 	return count > 0, nil
+}
+
+func (r *VisaRepository) UploadImage(ctx context.Context,image_url, public_id string, id int64) (*model.Visa, error) {
+	var visa model.Visa
+	err := r.db.First(&visa, id).Error
+	if err != nil {
+		return nil, err
+	}
+	visa.ImageURL = &image_url
+	visa.PublicID = &public_id
+	err = r.db.Save(&visa).Error
+	if err != nil {
+		return nil, err
+	}
+	return &visa, nil
+}
+
+func (r *VisaRepository) DeleteImage(ctx context.Context, id int64) (*model.Visa, error) {
+	var visa model.Visa
+	err := r.db.First(&visa, id).Error
+	if err != nil {
+		return nil, err
+	}
+	visa.ImageURL = nil
+	visa.PublicID = nil
+	err = r.db.Save(&visa).Error
+	if err != nil {
+		return nil, err
+	}
+	return &visa, nil
 }

@@ -37,13 +37,16 @@ func (h *UserHandler) GetUserByID(c *gin.Context) {
 		return
 	}
 
-	user, err := h.userService.GetByID(c.Request.Context(), id)
+	user, documents, err := h.userService.GetByID(c.Request.Context(), id)
 	if err != nil {
 		response.Error(c, http.StatusNotFound, "хэрэглэгч олдсонгүй")
 		return
 	}
 
-	response.JSON(c, http.StatusOK, user)
+	response.JSON(c, http.StatusOK, gin.H{
+		"user":      user,
+		"documents": documents,
+	})
 }
 
 func (h *UserHandler) UpdateUser(c *gin.Context) {
@@ -89,5 +92,90 @@ func (h *UserHandler) DeleteUser(c *gin.Context) {
 
 	response.JSON(c, http.StatusOK, gin.H{
 		"message": "хэрэглэгч амжилттай устгагдлаа",
+	})
+}
+
+func (h *UserHandler) UploadImage(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "хэрэглэгчийн ID буруу байна")
+		return
+	}
+
+	fileHeader, err := c.FormFile("image")
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Зураг файл олдсонгүй")
+		return
+	}
+
+	user, err := h.userService.UploadImage(c.Request.Context(), id, fileHeader)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Зураг амжилттай upload хийгдлээ",
+		"user": user,
+	})
+}
+
+func (h *UserHandler) DeleteImage(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "хэрэглэгчийн ID буруу байна")
+		return
+	}
+	user, err := h.userService.DeleteImage(c.Request.Context(), id)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Зураг амжилттай устгагдлаа",
+		"user": user,
+	})
+}
+
+func (h *UserHandler) UploadDocument(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "хэрэглэгчийн ID буруу байна")
+		return
+	}
+	fileHeader, err := c.FormFile("file")
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Баримт файл олдсонгүй")
+		return
+	}
+	document, err := h.userService.UploadDocument(c.Request.Context(), id, fileHeader)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Баримт амжилттай upload хийгдлээ",
+		"document": document,
+	})
+}
+
+func (s *UserHandler) DeleteDocument(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Баримтын ID буруу байна")
+		return
+	}
+	doc_id, err := strconv.ParseInt(c.Param("doc_id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Баримтын ID буруу байна")
+		return
+	}
+	err = s.userService.DeleteDocument(c.Request.Context(), id, doc_id)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Баримт амжилттай устгагдлаа",
 	})
 }

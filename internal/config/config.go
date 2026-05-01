@@ -12,6 +12,9 @@ type Config struct {
 	JWTSecret      string `env:"JWT_SECRET,required"`
 	JWTIssuer      string `env:"JWT_ISSUER" envDefault:"go-rest-api"`
 	JWTExpiresHour int    `env:"JWT_EXPIRES_HOURS" envDefault:"1"`
+	CloudinaryCloudName string `env:"CLOUDINARY_CLOUD_NAME,required"`
+	CloudinaryAPIKey string `env:"CLOUDINARY_API_KEY,required"`
+	CloudinaryAPISecret string `env:"CLOUDINARY_API_SECRET,required"`
 }
 
 func Load() (*Config, error) {

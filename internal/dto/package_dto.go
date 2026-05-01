@@ -33,3 +33,7 @@ type UpdatePackageRequest struct {
 	IncludedEN    []string `json:"included_en"`
 	IncludedJA    []string `json:"included_ja"`
 }
+
+type UpdatePackageActiveRequest struct {
+	Active *bool `json:"active" binding:"required"`
+}

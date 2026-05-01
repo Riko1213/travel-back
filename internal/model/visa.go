@@ -16,6 +16,8 @@ type Visa struct {
 	ProcessingMN  string      `gorm:"column:processing_mn;type:text;not null" json:"processing_mn"`
 	ProcessingEN  string      `gorm:"column:processing_en;type:text;not null" json:"processing_en"`
 	ProcessingJA  string      `gorm:"column:processing_ja;type:text;not null" json:"processing_ja"`
+	ImageURL        *string        `gorm:"column:image_url;type:text" json:"image_url,omitempty"`
+	PublicID        *string        `gorm:"column:public_id;type:text" json:"public_id,omitempty"`
 	CreatedAt     time.Time   `gorm:"column:created_at;not null;default:now()" json:"created_at"`
 	UpdatedAt     time.Time   `gorm:"column:updated_at;not null;default:now()" json:"updated_at"`
 

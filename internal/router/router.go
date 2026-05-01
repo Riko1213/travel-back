@@ -1,6 +1,7 @@
 package router
 
 import (
+	"log"
 	"time"
 
 	"github.com/gin-contrib/cors"
@@ -26,6 +27,11 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		MaxAge:           12 * time.Hour,
 	}))
 
+	cld, err := config.NewCloudinary(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	userRepo := repository.NewUserRepository(db)
 	packageRepo := repository.NewPackageRepository(db)
 	bookingRepo := repository.NewBookingRepository(db)
@@ -34,10 +40,10 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 	visaappRepo := repository.NewVisaApplicationRepository(db)
 
 	authService := service.NewAuthService(userRepo, cfg)
-	userService := service.NewUserService(userRepo)
-	packageService := service.NewPackageService(packageRepo)
+	userService := service.NewUserService(userRepo, cld)
+	packageService := service.NewPackageService(packageRepo, cld)
 	bookingService := service.NewBookingService(bookingRepo, packageRepo)
-	visaService := service.NewVisaService(visaRepo)
+	visaService := service.NewVisaService(visaRepo, cld)
 	visagroupService := service.NewVisaGroupService(visagroupRepo, visaRepo)
 	visaappService := service.NewVisaApplicationService(visaappRepo, visaRepo,userRepo, visagroupRepo)
 
@@ -65,17 +71,33 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 			users.GET("",middleware.RequireRole("admin"), userHandler.GetUsers)
 			users.GET("/:id",middleware.RequireRole("admin"), userHandler.GetUserByID)
 			users.PUT("/:id", userHandler.UpdateUser)
+			users.PUT("/:id/image", userHandler.UploadImage)
 			users.DELETE("/:id",middleware.RequireRole("admin"), userHandler.DeleteUser)
+			users.DELETE("/:id/image",middleware.RequireRole("admin"), userHandler.DeleteImage)
+			users.POST("/:id/documents", userHandler.UploadDocument)
+			users.DELETE("/:id/documents/:doc_id", userHandler.DeleteDocument)
 		}
 		
 		packages := api.Group("/packages")
 		packages.GET("", packageHandler.GetList)
 		packages.GET("/:id", packageHandler.GetByID)
+		packages.GET("/history", packageHandler.GetHistories)
+		
 		packages.Use(middleware.AuthMiddleware(cfg))
 		{
 			packages.PUT("/:id",middleware.RequireRole("admin"), packageHandler.Update)
 			packages.POST("",middleware.RequireRole("admin"), packageHandler.Create)
+			packages.GET("/admin",middleware.RequireRole("admin"), packageHandler.GetListForAdmin)
 			
+			packages.POST("/:id/image",middleware.RequireRole("admin"), packageHandler.UploadImage)
+			packages.DELETE("/:id",middleware.RequireRole("admin"), packageHandler.Delete)
+			packages.DELETE("/:id/image",middleware.RequireRole("admin"), packageHandler.DeleteImage)
+			packages.PUT("/:id/active",middleware.RequireRole("admin"), packageHandler.UpdateActive)
+			
+			
+			packages.POST("/:id/history", packageHandler.CreateHistory)
+			packages.PUT("/history/:id", packageHandler.UpdateHistory)
+			packages.DELETE("/history/:id", packageHandler.DeleteHistory)
 		}
 
 		bookings := api.Group("/bookings")
@@ -97,6 +119,9 @@ func Setup(db *gorm.DB, cfg *config.Config) *gin.Engine {
 		{
 			visa.POST("",middleware.RequireRole("admin"), visaHandler.Create)
 			visa.PUT("/:id",middleware.RequireRole("admin"), visaHandler.Update)
+			visa.POST("/:id/image",middleware.RequireRole("admin"), visaHandler.UploadImage)
+			visa.DELETE("/:id",middleware.RequireRole("admin"), visaHandler.Delete)
+			visa.DELETE("/:id/image",middleware.RequireRole("admin"), visaHandler.DeleteImage)
 		}
 
 		vgroup := api.Group("/visa-groups")
