@@ -32,7 +32,7 @@ func (r *VisaGroupRepository) Create(ctx context.Context, visa_id int64, name_mn
 	return vgroup, nil
 }
 
-func (r *VisaGroupRepository) GetList (ctx context.Context) ([]model.VisaGroup, error) {
+func (r *VisaGroupRepository) GetList(ctx context.Context) ([]model.VisaGroup, error) {
 	var vgroup []model.VisaGroup
 	err := r.db.Find(&vgroup).Error
 	if err != nil {
@@ -41,9 +41,9 @@ func (r *VisaGroupRepository) GetList (ctx context.Context) ([]model.VisaGroup, 
 	return vgroup, nil
 }
 
-func (r *VisaGroupRepository) Update(ctx context.Context,id, visa_id int64, name_mn, name_en, name_ja string, docs_mn, docs_en, docs_ja []string) (*model.VisaGroup, error) {
+func (r *VisaGroupRepository) Update(ctx context.Context, id, visa_id int64, name_mn, name_en, name_ja string, docs_mn, docs_en, docs_ja []string) (*model.VisaGroup, error) {
 	var vgroup model.VisaGroup
-	err:= r.db.First(&vgroup,id).Error
+	err := r.db.First(&vgroup, id).Error
 	if err != nil {
 		return nil, err
 	}
@@ -74,4 +74,8 @@ func (r *VisaGroupRepository) ExistsByID(ctx context.Context, id int64) (bool, e
 	}
 
 	return count > 0, nil
+}
+
+func (r *VisaGroupRepository) Delete(ctx context.Context, id int64) error {
+	return r.db.WithContext(ctx).Delete(&model.VisaGroup{}, id).Error
 }

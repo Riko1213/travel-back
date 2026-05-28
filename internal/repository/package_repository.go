@@ -11,25 +11,26 @@ import (
 type PackageRepository struct {
 	db *gorm.DB
 }
+
 func NewPackageRepository(db *gorm.DB) *PackageRepository {
 	return &PackageRepository{db: db}
 }
 func (r *PackageRepository) Create(ctx context.Context, title_mn, title_en, title_ja, description_mn, description_en, description_ja string, duration_days int, price int64, destination string, start_date, end_date time.Time, included_mn, included_en, included_ja []string) (*model.TravelPackage, error) {
 	pkg := &model.TravelPackage{
-		TitleMN: title_mn,
-		TitleEN: title_en,
-		TitleJA: title_ja,
+		TitleMN:       title_mn,
+		TitleEN:       title_en,
+		TitleJA:       title_ja,
 		DescriptionMN: &description_mn,
 		DescriptionEN: &description_en,
 		DescriptionJA: &description_ja,
-		DurationDays: duration_days,
-		Price: price,
-		Destination: destination,
-		StartDate: start_date,
-		EndDate: end_date,
-		IncludedMN: included_mn,
-		IncludedEN: included_en,
-		IncludedJA: included_ja,
+		DurationDays:  duration_days,
+		Price:         price,
+		Destination:   destination,
+		StartDate:     start_date,
+		EndDate:       end_date,
+		IncludedMN:    included_mn,
+		IncludedEN:    included_en,
+		IncludedJA:    included_ja,
 	}
 	err := r.db.Create(pkg).Error
 	if err != nil {
@@ -38,15 +39,15 @@ func (r *PackageRepository) Create(ctx context.Context, title_mn, title_en, titl
 	return pkg, nil
 }
 
-func (r *PackageRepository) GetList (ctx context.Context) ([]model.TravelPackage, error) {
+func (r *PackageRepository) GetList(ctx context.Context) ([]model.TravelPackage, error) {
 	var packages []model.TravelPackage
-	err := r.db.Where("is_active = ?", true).Find(&packages).Error
+	err := r.db.Where("is_active = ?", true).Order("created_at DESC").Find(&packages).Error
 	if err != nil {
 		return nil, err
 	}
 	return packages, nil
 }
-func (r *PackageRepository) GetListForAdmin (ctx context.Context) ([]model.TravelPackage, error) {
+func (r *PackageRepository) GetListForAdmin(ctx context.Context) ([]model.TravelPackage, error) {
 	var packages []model.TravelPackage
 	err := r.db.Find(&packages).Error
 	if err != nil {
@@ -122,7 +123,7 @@ func (r *PackageRepository) Delete(ctx context.Context, id int64) error {
 	return r.db.Delete(&model.TravelPackage{}, id).Error
 }
 
-func (r *PackageRepository) UploadImage(ctx context.Context,image_url, public_id string, id int64) (*model.TravelPackage, error) {
+func (r *PackageRepository) UploadImage(ctx context.Context, image_url, public_id string, id int64) (*model.TravelPackage, error) {
 	var pkg model.TravelPackage
 	err := r.db.First(&pkg, id).Error
 	if err != nil {
@@ -153,9 +154,9 @@ func (r *PackageRepository) DeleteImage(ctx context.Context, id int64) (*model.T
 
 func (r *PackageRepository) CreateHistory(ctx context.Context, packageID uint, startDate, endDate time.Time, touristCount int) (*model.PackageHistory, error) {
 	history := &model.PackageHistory{
-		PackageID: packageID,
-		StartDate: startDate,
-		EndDate: endDate,
+		PackageID:    packageID,
+		StartDate:    startDate,
+		EndDate:      endDate,
 		TouristCount: touristCount,
 	}
 	err := r.db.Create(history).Error

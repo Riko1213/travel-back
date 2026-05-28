@@ -33,14 +33,14 @@ func (h *VisaGroupHandler) Create(c *gin.Context) {
 		return
 	}
 
-	vgroup, err := h.visagroupService.Create(c.Request.Context(), visaID,&req)
+	vgroup, err := h.visagroupService.Create(c.Request.Context(), visaID, &req)
 	if err != nil {
 		response.Error(c, http.StatusInternalServerError, err.Error())
 		return
 	}
 	response.JSON(c, http.StatusCreated, gin.H{
 		"message": "Амжилттай бүртгэгдлээ",
-		"group": vgroup,
+		"group":   vgroup,
 	})
 }
 
@@ -73,6 +73,21 @@ func (h *VisaGroupHandler) Update(c *gin.Context) {
 	}
 	response.JSON(c, http.StatusOK, gin.H{
 		"message": "Амжилттай шинэчлэгдлээ",
-		"group":    group,
+		"group":   group,
+	})
+}
+
+func (h *VisaGroupHandler) Delete(c *gin.Context) {
+	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.Error(c, http.StatusBadRequest, "Визний ID буруу байна")
+		return
+	}
+	if err := h.visagroupService.Delete(c.Request.Context(), id); err != nil {
+		response.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, gin.H{
+		"message": "Амжилттай устгагдлаа",
 	})
 }
